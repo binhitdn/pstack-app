@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đặt trước thiết bị</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --surface: #ffffff;
+      --ink: #1a2a24;
+      --muted: #5a6d65;
+      --line: #c9d5ce;
+      --brand: #1f6b4a;
+      --brand-deep: #145239;
+      --brand-soft: #e4f2eb;
+      --warn: #9a3412;
+      --warn-soft: #fff1e8;
+      --busy: #7a3b3b;
+      --busy-soft: #f8eaea;
+      --free: #1f6b4a;
+      --radius: 14px;
+      --shadow: 0 12px 40px rgba(26, 42, 36, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", "Be Vietnam Pro", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #d5ebe0 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #dce6ef 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3.5rem;
+    }
+
+    header {
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 42rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      padding: 1rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .panel-body { padding: 1.15rem; }
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .field + .field { margin-top: 0.9rem; }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      color: var(--ink);
+      background: #fafcfb;
+    }
+
+    input:focus {
+      outline: 2px solid color-mix(in srgb, var(--brand) 45%, white);
+      outline-offset: 1px;
+      border-color: var(--brand);
+      background: #fff;
+    }
+
+    .hint {
+      margin: 0.9rem 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .msg {
+      margin-top: 0.9rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .msg.show { display: block; }
+    .msg.error { background: var(--warn-soft); color: var(--warn); }
+    .msg.ok { background: var(--brand-soft); color: var(--brand-deep); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #f7faf8;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--brand-soft);
+      border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+      color: var(--brand-deep);
+    }
+
+    .type-block + .type-block { margin-top: 1.25rem; }
+
+    .type-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .type-title h3 {
+      margin: 0;
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .unit {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.85rem;
+      background: #fbfcfb;
+      display: grid;
+      gap: 0.45rem;
+      min-height: 140px;
+    }
+
+    .unit.free { background: var(--brand-soft); border-color: #b7d7c6; }
+    .unit.busy { background: var(--busy-soft); border-color: #e2c0c0; }
+    .unit.needs-dates { opacity: 0.72; }
+
+    .unit-label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .unit-meta {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      min-height: 2.2em;
+    }
+
+    .badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge.free { background: #fff; color: var(--free); }
+    .badge.busy { background: #fff; color: var(--busy); }
+    .badge.neutral { background: #fff; color: var(--muted); }
+
+    .unit button {
+      margin-top: auto;
+      border: 0;
+      border-radius: 9px;
+      padding: 0.55rem 0.7rem;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .unit button:hover { background: var(--brand-deep); }
+    .unit button:disabled {
+      background: #c5cec9;
+      color: #6d7772;
+      cursor: not-allowed;
+    }
+
+    .reservations { margin-top: 1.25rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.55rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .empty {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .row-actions button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.35rem 0.6rem;
+      font: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--busy);
+    }
+
+    .row-actions button:hover { background: var(--busy-soft); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="eyebrow">Cho mượn thiết bị nội bộ</div>
+      <h1>Đặt trước thiết bị</h1>
+      <p class="lede">Xem thiết bị còn trống theo khoảng ngày, rồi đặt trước bằng tên và ngày mượn / trả. Cùng một thiết bị không được trùng khoảng ngày.</p>
+    </header>
+
+    <div class="layout">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Thông tin đặt trước</h2>
+        </div>
+        <div class="panel-body">
+          <form id="reserve-form" novalidate>
+            <div class="field">
+              <label>
+                Tên nhân viên
+                <input id="employee-name" type="text" name="employeeName" autocomplete="name" required placeholder="Ví dụ: Nguyễn Văn A" />
+              </label>
+            </div>
+            <div class="field">
+              <label>
+                Ngày mượn
+                <input id="borrow-date" type="date" name="borrowDate" required />
+              </label>
+            </div>
+            <div class="field">
+              <label>
+                Ngày trả
+                <input id="return-date" type="date" name="returnDate" required />
+              </label>
+            </div>
+            <p class="hint">Chọn khoảng ngày để xem thiết bị trống, rồi bấm “Đặt trước” trên thiết bị còn trống.</p>
+            <div id="form-msg" class="msg" role="status"></div>
+          </form>
+        </div>
+      </aside>
+
+      <main>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Thiết bị theo tình trạng</h2>
+            <span id="availability-summary" class="count"></span>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar" id="type-filters" aria-label="Lọc theo loại thiết bị"></div>
+            <div id="catalog-view"></div>
+          </div>
+        </section>
+
+        <section class="panel reservations">
+          <div class="panel-head">
+            <h2>Đặt trước đã lưu</h2>
+            <span id="reservation-count" class="count"></span>
+          </div>
+          <div class="panel-body" id="reservations-view"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /*
+     * Data shape
+     * ----------
+     * catalog: EquipmentUnit[]
+     *   EquipmentUnit = { id, type, label }
+     *   Seed: notebook×10, projector×3, camera×2, mic×4
+     *
+     * reservations: Reservation[]
+     *   Reservation = { id, equipmentId, name, borrowDate, returnDate }
+     *   Dates are YYYY-MM-DD inclusive.
+     *
+     * Overlap (same equipmentId only):
+     *   a.borrowDate <= b.returnDate && b.borrowDate <= a.returnDate
+     *
+     * Persistence: localStorage["pstack.equipment.reservations.v1"]
+     */
+
+    const STORAGE_KEY = "pstack.equipment.reservations.v1";
+
+    const TYPE_META = {
+      notebook: { label: "Máy tính xách tay", short: "Laptop", count: 10 },
+      projector: { label: "Máy chiếu", short: "Máy chiếu", count: 3 },
+      camera: { label: "Máy ảnh", short: "Máy ảnh", count: 2 },
+      mic: { label: "Micro hội nghị", short: "Micro", count: 4 },
+    };
+
+    const Catalog = {
+      types: Object.entries(TYPE_META).map(([type, meta]) => ({
+        type,
+        label: meta.label,
+        short: meta.short,
+        count: meta.count,
+      })),
+
+      units: Object.entries(TYPE_META).flatMap(([type, meta]) =>
+        Array.from({ length: meta.count }, (_, i) => {
+          const n = String(i + 1).padStart(2, "0");
+          return {
+            id: `${type}-${n}`,
+            type,
+            label: `${meta.label} #${n}`,
+          };
+        })
+      ),
+
+      byId(id) {
+        return this.units.find((unit) => unit.id === id) || null;
+      },
+    };
+
+    const Overlap = {
+      rangesOverlap(aBorrow, aReturn, bBorrow, bReturn) {
+        return aBorrow <= bReturn && bBorrow <= aReturn;
+      },
+
+      conflicts(reservations, equipmentId, borrowDate, returnDate, exceptId) {
+        return reservations.filter(
+          (item) =>
+            item.equipmentId === equipmentId &&
+            item.id !== exceptId &&
+            this.rangesOverlap(item.borrowDate, item.returnDate, borrowDate, returnDate)
+        );
+      },
+
+      isFree(reservations, equipmentId, borrowDate, returnDate, exceptId) {
+        return this.conflicts(reservations, equipmentId, borrowDate, returnDate, exceptId).length === 0;
+      },
+    };
+
+    const Store = {
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(
+            (item) =>
+              item &&
+              typeof item.id === "string" &&
+              typeof item.equipmentId === "string" &&
+              typeof item.name === "string" &&
+              typeof item.borrowDate === "string" &&
+              typeof item.returnDate === "string"
+          );
+        } catch {
+          return [];
+        }
+      },
+
+      save(reservations) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reservations));
+      },
+    };
+
+    const ReservationService = {
+      list() {
+        return Store.load().sort((a, b) =>
+          a.borrowDate === b.borrowDate
+            ? a.equipmentId.localeCompare(b.equipmentId)
+            : a.borrowDate.localeCompare(b.borrowDate)
+        );
+      },
+
+      create({ equipmentId, name, borrowDate, returnDate }) {
+        const trimmed = String(name || "").trim();
+        if (!Catalog.byId(equipmentId)) {
+          return { ok: false, error: "Thiết bị không tồn tại." };
+        }
+        if (!trimmed) {
+          return { ok: false, error: "Vui lòng nhập tên nhân viên." };
+        }
+        if (!borrowDate || !returnDate) {
+          return { ok: false, error: "Vui lòng chọn ngày mượn và ngày trả." };
+        }
+        if (returnDate < borrowDate) {
+          return { ok: false, error: "Ngày trả phải từ ngày mượn trở đi." };
+        }
+
+        const current = Store.load();
+        const conflicts = Overlap.conflicts(current, equipmentId, borrowDate, returnDate);
+        if (conflicts.length) {
+          const first = conflicts[0];
+          return {
+            ok: false,
+            error: `Thiết bị này đã được ${first.name} đặt trùng khoảng ngày (${formatDate(first.borrowDate)} – ${formatDate(first.returnDate)}).`,
+          };
+        }
+
+        const reservation = {
+          id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          equipmentId,
+          name: trimmed,
+          borrowDate,
+          returnDate,
+        };
+        current.push(reservation);
+        Store.save(current);
+        return { ok: true, reservation };
+      },
+
+      remove(id) {
+        Store.save(Store.load().filter((item) => item.id !== id));
+      },
+    };
+
+    const ui = {
+      filterType: "all",
+      form: document.getElementById("reserve-form"),
+      nameInput: document.getElementById("employee-name"),
+      borrowInput: document.getElementById("borrow-date"),
+      returnInput: document.getElementById("return-date"),
+      msg: document.getElementById("form-msg"),
+      filters: document.getElementById("type-filters"),
+      catalog: document.getElementById("catalog-view"),
+      summary: document.getElementById("availability-summary"),
+      reservations: document.getElementById("reservations-view"),
+      reservationCount: document.getElementById("reservation-count"),
+
+      selectedRange() {
+        return {
+          name: this.nameInput.value,
+          borrowDate: this.borrowInput.value,
+          returnDate: this.returnInput.value,
+        };
+      },
+
+      showMsg(text, kind) {
+        this.msg.textContent = text;
+        this.msg.className = `msg show ${kind}`;
+      },
+
+      clearMsg() {
+        this.msg.textContent = "";
+        this.msg.className = "msg";
+      },
+
+      datesReady() {
+        const { borrowDate, returnDate } = this.selectedRange();
+        return Boolean(borrowDate && returnDate && borrowDate <= returnDate);
+      },
+
+      renderFilters() {
+        const items = [{ type: "all", short: "Tất cả" }].concat(Catalog.types);
+        this.filters.innerHTML = items
+          .map(
+            (item) => `
+          <button type="button" class="chip ${this.filterType === item.type ? "active" : ""}" data-type="${item.type}">
+            ${item.short}
+          </button>`
+          )
+          .join("");
+      },
+
+      renderCatalog() {
+        const reservations = ReservationService.list();
+        const { borrowDate, returnDate } = this.selectedRange();
+        const ready = this.datesReady();
+
+        if (!ready) {
+          this.summary.textContent = "Chọn ngày mượn và ngày trả để xem chỗ trống";
+        } else {
+          const free = Catalog.units.filter((unit) =>
+            Overlap.isFree(reservations, unit.id, borrowDate, returnDate)
+          ).length;
+          this.summary.textContent = `${free}/${Catalog.units.length} trống trong khoảng đã chọn`;
+        }
+
+        const types = Catalog.types.filter(
+          (type) => this.filterType === "all" || this.filterType === type.type
+        );
+
+        this.catalog.innerHTML = types
+          .map((type) => {
+            const typeUnits = Catalog.units.filter((unit) => unit.type === type.type);
+            const freeCount = ready
+              ? typeUnits.filter((unit) =>
+                  Overlap.isFree(reservations, unit.id, borrowDate, returnDate)
+                ).length
+              : null;
+
+            return `
+              <div class="type-block">
+                <div class="type-title">
+                  <h3>${type.label}</h3>
+                  <span class="count">${
+                    freeCount === null ? `${type.count} máy` : `${freeCount}/${type.count} trống`
+                  }</span>
+                </div>
+                <div class="unit-grid">
+                  ${typeUnits
+                    .map((unit) => this.unitCard(unit, reservations, borrowDate, returnDate, ready))
+                    .join("")}
+                </div>
+              </div>`;
+          })
+          .join("");
+      },
+
+      unitCard(unit, reservations, borrowDate, returnDate, ready) {
+        if (!ready) {
+          return `
+            <article class="unit needs-dates">
+              <div class="unit-label">${unit.label}</div>
+              <span class="badge neutral">Chờ chọn ngày</span>
+              <p class="unit-meta">Nhập ngày mượn và ngày trả để kiểm tra.</p>
+              <button type="button" disabled>Nhập ngày trước</button>
+            </article>`;
+        }
+
+        const conflicts = Overlap.conflicts(reservations, unit.id, borrowDate, returnDate);
+        if (conflicts.length) {
+          const first = conflicts[0];
+          return `
+            <article class="unit busy">
+              <div class="unit-label">${unit.label}</div>
+              <span class="badge busy">Đã đặt</span>
+              <p class="unit-meta">Trùng với ${escapeHtml(first.name)} (${formatDate(first.borrowDate)} – ${formatDate(first.returnDate)})</p>
+              <button type="button" disabled>Không khả dụng</button>
+            </article>`;
+        }
+
+        return `
+          <article class="unit free">
+            <div class="unit-label">${unit.label}</div>
+            <span class="badge free">Trống</span>
+            <p class="unit-meta">Có thể đặt trong khoảng đã chọn.</p>
+            <button type="button" data-reserve="${unit.id}">Đặt trước</button>
+          </article>`;
+      },
+
+      renderReservations() {
+        const list = ReservationService.list();
+        this.reservationCount.textContent = `${list.length} đặt trước`;
+        if (!list.length) {
+          this.reservations.innerHTML =
+            '<p class="empty">Chưa có đặt trước nào. Các đặt trước sẽ được lưu trên trình duyệt này.</p>';
+          return;
+        }
+
+        this.reservations.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Thiết bị</th>
+                <th>Người mượn</th>
+                <th>Ngày mượn</th>
+                <th>Ngày trả</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list
+                .map((item) => {
+                  const unit = Catalog.byId(item.equipmentId);
+                  return `
+                    <tr>
+                      <td>${unit ? unit.label : item.equipmentId}</td>
+                      <td>${escapeHtml(item.name)}</td>
+                      <td>${formatDate(item.borrowDate)}</td>
+                      <td>${formatDate(item.returnDate)}</td>
+                      <td class="row-actions">
+                        <button type="button" data-cancel="${item.id}">Hủy</button>
+                      </td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>`;
+      },
+
+      refresh() {
+        this.renderFilters();
+        this.renderCatalog();
+        this.renderReservations();
+      },
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function formatDate(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function todayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function bootstrap() {
+      const today = todayIso();
+      ui.borrowInput.min = today;
+      ui.returnInput.min = today;
+      ui.borrowInput.value = today;
+      ui.returnInput.value = today;
+
+      ui.form.addEventListener("input", () => {
+        ui.clearMsg();
+        if (ui.borrowInput.value) {
+          ui.returnInput.min = ui.borrowInput.value;
+          if (ui.returnInput.value && ui.returnInput.value < ui.borrowInput.value) {
+            ui.returnInput.value = ui.borrowInput.value;
+          }
+        }
+        ui.renderCatalog();
+      });
+
+      ui.filters.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-type]");
+        if (!button) return;
+        ui.filterType = button.getAttribute("data-type");
+        ui.renderFilters();
+        ui.renderCatalog();
+      });
+
+      ui.catalog.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-reserve]");
+        if (!button || button.disabled) return;
+        const equipmentId = button.getAttribute("data-reserve");
+        const { name, borrowDate, returnDate } = ui.selectedRange();
+        const result = ReservationService.create({
+          equipmentId,
+          name,
+          borrowDate,
+          returnDate,
+        });
+        if (!result.ok) {
+          ui.showMsg(result.error, "error");
+          ui.renderCatalog();
+          return;
+        }
+        const unit = Catalog.byId(equipmentId);
+        ui.showMsg(`Đã đặt trước ${unit.label} cho ${result.reservation.name}.`, "ok");
+        ui.refresh();
+      });
+
+      ui.reservations.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-cancel]");
+        if (!button) return;
+        ReservationService.remove(button.getAttribute("data-cancel"));
+        ui.showMsg("Đã hủy đặt trước.", "ok");
+        ui.refresh();
+      });
+
+      ui.refresh();
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
