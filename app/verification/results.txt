@@ -1,0 +1,14 @@
+Verification — đặt trước (measured via browser http://127.0.0.1:8877/index.html)
+
+1. Xem thiết bị trống và đặt trước
+   PASS — catalog notebook×10, projector×3, camera×2, mic×4 (19 units).
+   Default range 2026-12-04 shows 19/19 trống. Click Đặt trước on notebook-01 with name Nguyễn Văn A succeeds. Unit becomes Đã đặt.
+
+2. Nhập tên · ngày mượn · ngày trả
+   PASS — form fields required; reservation stored as {name, borrowDate, returnDate, equipmentId}.
+
+3. Không trùng khoảng trên cùng thiết bị
+   PASS — second create on notebook-01 for 2026-12-04 returns ok:false with message naming Nguyễn Văn A.
+   Non-overlap on same unit 2026-12-10..12 for Trần Thị B returns ok:true. list length=2.
+
+Screenshots: 01-reserve-and-overlap.png, 02-reservations-list.png
