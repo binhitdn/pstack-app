@@ -1,0 +1,10 @@
+Command: temporarily remove \\p{Cf} strip from ReservationService.create, then:
+  npm test -- --grep zero-width
+
+Result (measured):
+  1 failed
+  expect(result.ok).toBe(false)
+  Expected: false
+  Received: true
+
+App restored afterward. No behavior change remains in the branch tip.
