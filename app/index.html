@@ -480,7 +480,9 @@
       },
 
       create({ equipmentId, name, borrowDate, returnDate }) {
-        const trimmed = String(name || "").trim();
+        const trimmed = String(name || "")
+          .replace(/\p{Cf}/gu, "")
+          .trim();
         if (!Catalog.byId(equipmentId)) {
           return { ok: false, error: "Thiết bị không tồn tại." };
         }
