@@ -1,0 +1,9 @@
+feature: overlap-after-reload
+url: http://127.0.0.1:8891/index.html
+doctor: PASS
+
+1. UI book notebook-01 as Verify Seed on 2026-12-04 → ok, count=1
+2. Reopen same URL → still 1 đặt trước, unit Không khả dụng, meta Trùng với Verify Seed
+3. Overlap create as Verify Conflict → ok:false, storageLen stays 1
+
+PASS
